@@ -1,4 +1,4 @@
-{*******************************************************}
+﻿{*******************************************************}
 {                                                       }
 {       Z3 Wrapper Class for Delphi                     }
 {                                                       }
@@ -42,7 +42,7 @@ type
         constructor Create(c: TContext; logic: PAnsiChar); overload;
         constructor Create(c: TContext; const src: TSolver; tr : translate); overload;
         constructor Create(const s: TSolver); overload;
-        destructor  Destroy;
+        destructor  Destroy; override;
 
         function ToZ3_solver:Z3_solver;
         function Assign(const s: TSolver):TSolver;
@@ -105,7 +105,7 @@ end;
 constructor TSolver.Create(c: TContext; logic: PAnsiChar);
 begin
    inherited Create(c);
-   init( Z3_mk_solver_for_logic(c.ToZ3_Context, c.str_symbol(logic)) );
+   init( Z3_mk_solver_for_logic(c.ToZ3_Context, c.str_symbol(logic).ToZ3_symbol) );
 end;
 
 constructor TSolver.Create(c: TContext; const src: TSolver; tr: translate);
@@ -128,7 +128,9 @@ end;
 
 destructor TSolver.Destroy;
 begin
-   Z3_solver_dec_ref(ctx.ToZ3_Context, m_solver)
+   Z3_solver_dec_ref(ctx.ToZ3_Context, m_solver) ;
+
+   inherited Destroy;
 end;
 
 procedure TSolver.init(s: Z3_solver);
@@ -250,7 +252,7 @@ end;
 
 function TSolver.dimacs: AnsiString;
 begin
-    Result := AnsiString(Z3_solver_to_dimacs_string(ctx.ToZ3_Context, m_solver) );
+    Result := AnsiString(Z3_solver_to_dimacs_string(ctx.ToZ3_Context, m_solver, True) );
 end;
 
 procedure TSolver.from_file(ffile: PAnsiChar);

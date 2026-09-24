@@ -447,7 +447,7 @@ procedure set_param(const param: PAnsiChar; value: Integer);
 var
   s : AnsiString;
 begin
- s := IntToStr(value);
+ s := AnsiString(IntToStr(value));
  Z3_global_param_set(param, @s[1])
 end;
 
@@ -1744,44 +1744,44 @@ begin
    Result := to_expr(a.ctx, Z3_mk_sign_ext(a.ctx.ToZ3_Context, i, a.ToZ3_ast));
 end;
 
-function forall(const x : TExpr; const b :TExpr): TExpr;overload;
+function forall(const x : TExpr; const b :TExpr): TExpr;
 begin
   check_context(x, b);
   var vars : Tarray<Z3_app> := [ x.ToZ3_app ];
-  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 1, @vars[0], 0, 0, b.ToZ3_ast);
+  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 1, @vars[0], 0, nil, b.ToZ3_ast);
   b.check_error;
   Result := TExpr.Create(b.ctx, r);
 end;
 
-function forall(const x1: TExpr; const x2:TExpr;  const b :TExpr): TExpr; overload;
+function forall(const x1: TExpr; const x2:TExpr;  const b :TExpr): TExpr;
 begin
   check_context(x1, b);
   check_context(x2, b);
   var vars : Tarray<Z3_app> := [ x1.ToZ3_app, x2.ToZ3_app];
-  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 2, @vars[0], 0, 0, b.ToZ3_ast);
+  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 2, @vars[0], 0, nil, b.ToZ3_ast);
   b.check_error;
   Result := TExpr.Create(b.ctx, r);
 end;
 
-function forall(const x1: TExpr; const x2:TExpr;  const x3:TExpr; const b : TExpr): TExpr;overload;
+function forall(const x1: TExpr; const x2:TExpr;  const x3:TExpr; const b : TExpr): TExpr;
 begin
   check_context(x1, b);
   check_context(x2, b);
   check_context(x3, b);
   var vars : Tarray<Z3_app> := [x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app ];
-  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 3, @vars[0], 0, 0, b.ToZ3_ast);
+  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 3, @vars[0], 0, nil, b.ToZ3_ast);
   b.check_error;
   Result := TExpr.Create(b.ctx, r);
 end;
 
-function forall(const x1: TExpr; const x2:TExpr;  const x3:TExpr; const x4: TExpr; const b: TExpr): TExpr;overload;
+function forall(const x1: TExpr; const x2:TExpr;  const x3:TExpr; const x4: TExpr; const b: TExpr): TExpr;
 begin
   check_context(x1, b);
   check_context(x2, b);
   check_context(x3, b);
   check_context(x4, b);
   var vars : Tarray<Z3_app> := [x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app, x4.ToZ3_app ];
-  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 4, @vars[0], 0, 0, b.ToZ3_ast);
+  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, 4, @vars[0], 0, nil, b.ToZ3_ast);
   b.check_error;
   Result := TExpr.Create(b.ctx, r);
 end;
@@ -1789,97 +1789,111 @@ end;
 function forall(const xs: TExpr_vector; const b: TExpr): TExpr;overload;
 begin
   var vars : TZ3Array<Z3_app> := xs.ToArray;
-  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, vars.size, vars.ptr, 0, 0, b.ToZ3_ast);
+  var r : Z3_ast := Z3_mk_forall_const(b.ctx.ToZ3_Context, 0, vars.size, vars.ptr, 0, nil, b.ToZ3_ast);
   b.check_error;
   Result := TExpr.Create(b.ctx, r);
 end;
 
 function exists(const x :TExpr; const b :TExpr): TExpr;overload;
 begin
-  (*
   check_context(x, b);
-  Z3_app vars[] = {(Z3_app) x};
-  Z3_ast r = Z3_mk_exists_const(b.ctx(), 0, 1, vars, 0, 0, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+  var vars : TArray<Z3_app> := [ x.ToZ3_app ];
+  var r : Z3_ast  := Z3_mk_exists_const(b.ctx.ToZ3_Context, 0, 1, @vars[0], 0, nil, b.ToZ3_ast);
+  b.check_error;
+  Result := TExpr.Create(b.ctx, r);
+
 end;
 
-function exists(const x1:TExpr; const x2:TExpr; const b :TExpr): TExpr;overload;
+function exists(const x1:TExpr; const x2:TExpr; const b :TExpr): TExpr;
 begin
- (*
-  check_context(x1, b); check_context(x2, b);
-  Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2};
-  Z3_ast r = Z3_mk_exists_const(b.ctx(), 0, 2, vars, 0, 0, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+  check_context(x1, b);
+  check_context(x2, b);
+  var vars : TArray<Z3_app> := [x1.ToZ3_app, x2.ToZ3_app ];
+  var r : Z3_ast  := Z3_mk_exists_const(b.ctx.ToZ3_Context, 0, 2, @vars[0], 0, nil, b.ToZ3_ast);
+  b.check_error;
+  Result := TExpr.Create(b.ctx, r);
+
 end;
 
-function exists(const x1:TExpr; const x2:TExpr; const x3:TExpr; const b: TExpr): TExpr;overload;
+function exists(const x1:TExpr; const x2:TExpr; const x3:TExpr; const b: TExpr): TExpr;
 begin
-  (*
-  check_context(x1, b); check_context(x2, b); check_context(x3, b);
-  Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2, (Z3_app) x3 };
-  Z3_ast r = Z3_mk_exists_const(b.ctx(), 0, 3, vars, 0, 0, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+  check_context(x1, b);
+  check_context(x2, b);
+  check_context(x3, b);
+  var vars : TArray<Z3_app> := [x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app ];
+  var r : Z3_ast  := Z3_mk_exists_const(b.ctx.ToZ3_Context, 0, 3, @vars[0], 0, nil, b.ToZ3_ast);
+  b.check_error;
+  Result := TExpr.Create(b.ctx, r);
 end;
 
-function exists(const x1:TExpr; const x2:TExpr; const x3:TExpr; const x4: TExpr; const b: TExpr): TExpr; overload;
+function exists(const x1:TExpr; const x2:TExpr; const x3:TExpr; const x4: TExpr; const b: TExpr): TExpr;
 begin
-  (*
-  check_context(x1, b); check_context(x2, b); check_context(x3, b); check_context(x4, b);
-  Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2, (Z3_app) x3, (Z3_app) x4 };
-  Z3_ast r = Z3_mk_exists_const(b.ctx(), 0, 4, vars, 0, 0, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+  check_context(x1, b);
+  check_context(x2, b);
+  check_context(x3, b);
+  check_context(x4, b);
+  var vars : TArray<Z3_app> := [x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app, x4.ToZ3_app ];
+  var r : Z3_ast  := Z3_mk_exists_const(b.ctx.ToZ3_Context, 0, 4, @vars[0], 0, nil, b.ToZ3_ast);
+  b.check_error;
+  Result := TExpr.Create(b.ctx, r);
 end;
 
-function exists(const xs: TExpr_vector; const b: TExpr): TExpr;overload;
+function exists(const xs: TExpr_vector; const b: TExpr): TExpr;
 begin
-  {
-    array<Z3_app> vars(xs);
-    Z3_ast r = Z3_mk_exists_const(b.ctx(), 0, vars.size(), vars.ptr(), 0, 0, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    }
+    var vars : TZ3Array<Z3_app> := xs.ToArray;
+    var r : Z3_ast := Z3_mk_exists_const(b.ctx.ToZ3_Context, 0, vars.size, vars.ptr, 0, nil, b.ToZ3_ast);
+    b.check_error;
+    Result := TExpr.Create(b.ctx, r);
 end;
 
-function lambda(const x:TExpr; const b: TExpr): TExpr;overload;
+function lambda(const x:TExpr; const b: TExpr): TExpr;
 begin
-   (*
     check_context(x, b);
-    Z3_app vars[] = {(Z3_app) x};
-    Z3_ast r = Z3_mk_lambda_const(b.ctx(), 1, vars, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+    var vars : TArray<Z3_app> := [ x.ToZ3_app ];
+    var r : Z3_ast := Z3_mk_lambda_const(b.ctx.ToZ3_Context, 1, @vars[0], b.ToZ3_ast);
+    b.check_error;
+    Result := TExpr.Create(b.ctx, r);
 end;
 
-function lambda(const x1: TExpr; const x2:TExpr; const b : TExpr): TExpr;overload;
+function lambda(const x1: TExpr; const x2:TExpr; const b : TExpr): TExpr;
 begin
-   (*
-    check_context(x1, b); check_context(x2, b);
-    Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2};
-    Z3_ast r = Z3_mk_lambda_const(b.ctx(), 2, vars, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+    check_context(x1, b);
+    check_context(x2, b);
+    var vars : TArray<Z3_app> := [ x1.ToZ3_app, x2.ToZ3_app ];
+    var r : Z3_ast := Z3_mk_lambda_const(b.ctx.ToZ3_Context, 2, @vars[0], b.ToZ3_ast);
+    b.check_error;
+    Result := TExpr.Create(b.ctx, r);
 end;
 
-function lambda(const x1: TExpr; const x2:TExpr; const x3: TExpr; const b: TExpr): TExpr;overload;
+function lambda(const x1: TExpr; const x2:TExpr; const x3: TExpr; const b: TExpr): TExpr;
 begin
- (*
-  check_context(x1, b); check_context(x2, b); check_context(x3, b);
-  Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2, (Z3_app) x3 };
-  Z3_ast r = Z3_mk_lambda_const(b.ctx(), 3, vars, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+    check_context(x1, b);
+    check_context(x2, b);
+    check_context(x3, b);
+    var vars : TArray<Z3_app> := [ x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app ];
+    var r : Z3_ast := Z3_mk_lambda_const(b.ctx.ToZ3_Context, 3, @vars[0], b.ToZ3_ast);
+    b.check_error;
+    Result := TExpr.Create(b.ctx, r);
 end;
 
-function lambda(const x1: TExpr; const x2:TExpr; const x3: TExpr; const x4:TExpr; const b: TExpr): TExpr; overload;
+function lambda(const x1: TExpr; const x2:TExpr; const x3: TExpr; const x4:TExpr; const b: TExpr): TExpr;
 begin
- (*
-  check_context(x1, b); check_context(x2, b); check_context(x3, b); check_context(x4, b);
-  Z3_app vars[] = {(Z3_app) x1, (Z3_app) x2, (Z3_app) x3, (Z3_app) x4 };
-  Z3_ast r = Z3_mk_lambda_const(b.ctx(), 4, vars, b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    *)
+    check_context(x1, b);
+    check_context(x2, b);
+    check_context(x3, b);
+    check_context(x4, b);
+    var vars : TArray<Z3_app> := [ x1.ToZ3_app, x2.ToZ3_app, x3.ToZ3_app, x4.ToZ3_app ];
+    var r : Z3_ast := Z3_mk_lambda_const(b.ctx.ToZ3_Context, 4, @vars[0], b.ToZ3_ast);
+    b.check_error;
+    Result := TExpr.Create(b.ctx, r);
 end;
 
-function lambda(const xs: TExpr_vector; const  b: TExpr): TExpr;overload;
+function lambda(const xs: TExpr_vector; const  b: TExpr): TExpr;
 begin
-   {
-  array<Z3_app> vars(xs);
-  Z3_ast r = Z3_mk_lambda_const(b.ctx(), vars.size(), vars.ptr(), b); b.check_error(); Result := TExpr.Create(b.ctx, r);
-    }
+  var vars : TZ3Array<Z3_app> := xs.ToArray;
+  var r : Z3_ast := Z3_mk_lambda_const(b.ctx.ToZ3_Context, vars.size, vars.ptr, b.ToZ3_ast);
+  b.check_error;
+  Result := TExpr.Create(b.ctx, r);
 end;
 
 end.

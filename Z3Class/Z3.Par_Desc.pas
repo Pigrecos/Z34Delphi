@@ -23,7 +23,7 @@ Type
     public
         constructor Create(c: TContext; d: Z3_param_descrs); overload;
         constructor Create(const o: TParam_descrs);overload;
-        destructor  Destroy;
+        destructor  Destroy; override;
 
         function Assign(const o: TParam_descrs):TParam_descrs;
         function simplify_param_descrs(c: TContext): TParam_descrs;
@@ -56,7 +56,9 @@ end;
 
 destructor TParam_Descrs.Destroy;
 begin
-  Z3_param_descrs_dec_ref(ctx.ToZ3_Context, m_descrs)
+  Z3_param_descrs_dec_ref(ctx.ToZ3_Context, m_descrs) ;
+
+  inherited Destroy;
 end;
 
 function TParam_Descrs.Assign(const o: TParam_descrs): TParam_descrs;

@@ -33,7 +33,7 @@ type
     public
         constructor Create(c: TContext; e: Z3_func_entry); overload;
         constructor Create(const s: TFunc_entry);  overload;
-        destructor Destroy ;
+        destructor Destroy ; override;
 
         function ToZ3_func_entry:Z3_func_entry;
         function Assign(const s: TFunc_entry):TFunc_entry ;
@@ -49,7 +49,7 @@ type
     public
         constructor Create(c: TContext; e: Z3_func_interp);overload;
         constructor Create(const s: TFunc_interp); overload;
-        destructor Destroy;
+        destructor Destroy; override;
         function ToZ3_func_interp: Z3_func_interp;
         function Assign(const  s:TFunc_interp): TFunc_interp;
 
@@ -73,7 +73,7 @@ type
         constructor Create(c: TContext; m: Z3_model); overload;
         constructor Create(const s: TModel);  overload;
         constructor Create(src: TModel; dst: TContext; tr: translate); overload;
-        destructor Destroy;
+        destructor Destroy; override;
         function ToZ3_model:Z3_model;
         function Assign(const s: TModel):TModel;
         function eval(const n: TExpr; model_completion: Boolean = false): TExpr;
@@ -119,7 +119,7 @@ destructor TFunc_entry.Destroy;
 begin
      Z3_func_entry_dec_ref(ctx.ToZ3_Context, m_entry);
 
-     inherited;
+     inherited Destroy;
 end;
 
 procedure TFunc_entry.init(e: Z3_func_entry);
@@ -180,7 +180,9 @@ end;
 
 destructor TFunc_interp.Destroy;
 begin
-   Z3_func_interp_dec_ref(ctx.ToZ3_Context, m_interp)
+   Z3_func_interp_dec_ref(ctx.ToZ3_Context, m_interp);
+
+   inherited Destroy;
 end;
 
 procedure TFunc_interp.init(e: Z3_func_interp);
@@ -264,7 +266,9 @@ end;
 
 destructor TModel.Destroy;
 begin
-   Z3_model_dec_ref(ctx.ToZ3_Context, m_model)
+   Z3_model_dec_ref(ctx.ToZ3_Context, m_model);
+
+   inherited Destroy;
 end;
 
 procedure TModel.init(m: Z3_model);

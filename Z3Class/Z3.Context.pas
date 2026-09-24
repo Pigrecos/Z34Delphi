@@ -58,7 +58,7 @@ type
         constructor  Create; overload;
         constructor  Create(c: TConfig);overload;
         constructor  Create(s: TContext); overload;
-        destructor   Destroy;
+        destructor   Destroy; override;
         function ToZ3_Context: Z3_Context;
         (*
            \brief Auxiliary method used to check for API usage errors.
@@ -273,7 +273,7 @@ type
     public
         constructor Create(c: TContext);overload;
         constructor Create(const s: TParams);overload;
-        destructor Destroy;
+        destructor Destroy; override;
         function ToZ3_params: Z3_params;
         //params & operator=(params const & s)
         procedure &set(const k: PAnsiChar; b: Boolean) ; overload;
@@ -782,7 +782,9 @@ end;
 
 destructor TContext.Destroy;
 begin
-    Z3_del_context(m_ctx)
+    Z3_del_context(m_ctx);
+
+    inherited Destroy;
 end;
 
 procedure TContext.init(c: TConfig);
@@ -834,7 +836,7 @@ var
 begin
     e := Z3_get_error_code(m_ctx);
     if (e <> Z3_OK) and (enable_exceptions) then
-          raise   TZ3Exception.Create(Z3_get_error_msg(m_ctx, e));
+          raise TZ3Exception.Create( string(AnsiString(Z3_get_error_msg(m_ctx, e))));
     Result := e;
 
 end;
@@ -1433,7 +1435,7 @@ end;
 
 function TContext.parse_file(ffile: PAnsiChar): TExpr_vector;
 begin
-   var r : Z3_ast_vector := Z3_parse_smtlib2_file(Self, ffile, 0, 0, 0, 0, 0, 0);
+   var r : Z3_ast_vector := Z3_parse_smtlib2_file(Self, ffile, 0, nil, nil, 0, nil, nil);
    check_error;
    Result := TExpr_vector.Create(Self, r);
 end;
@@ -1465,7 +1467,7 @@ end;
 
 function TContext.parse_string(s: PAnsiChar): TExpr_vector;
 begin
-     var r : Z3_ast_vector := Z3_parse_smtlib2_string(Self, s, 0, 0, 0, 0, 0, 0);
+     var r : Z3_ast_vector := Z3_parse_smtlib2_string(Self, s, 0, nil, nil, 0, nil, nil);
      check_error;
      Result := TExpr_vector.Create(Self, r);
 end;
@@ -1555,7 +1557,7 @@ end;
 function TSymbol.ToStr(s: TSymbol): AnsiString;
 begin
     Result := '';
-    if  s.kind = Z3_INT_SYMBOL then  Result := 'k!' + IntToStr(s.to_int)
+    if  s.kind = Z3_INT_SYMBOL then  Result := 'k!' + AnsiString(IntToStr(s.to_int))
     else                             Result := s.ToStr;
 end;
 
@@ -2492,7 +2494,7 @@ end;
 
 function TFunc_decl.FunOf: TExpr;
 begin
-   var r : Z3_ast := Z3_mk_app(ctx.ToZ3_Context, Self.ToZ3_func_decl, 0, 0);
+   var r : Z3_ast := Z3_mk_app(ctx.ToZ3_Context, Self.ToZ3_func_decl, 0, nil);
    ctx.check_error;
    Result := TExpr.Create(ctx, r);
 end;
@@ -2666,6 +2668,8 @@ end;
 destructor TParams.Destroy;
 begin
    Z3_params_dec_ref(ctx.ToZ3_Context, m_params);
+
+   inherited Destroy;
 end;
 
 procedure TParams.&set(const k: PAnsiChar; b: Boolean);

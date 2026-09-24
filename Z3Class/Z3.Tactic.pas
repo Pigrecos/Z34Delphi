@@ -1,4 +1,4 @@
-{*******************************************************}
+﻿{*******************************************************}
 {                                                       }
 {       Z3 Wrapper Class for Delphi                     }
 {                                                       }
@@ -241,7 +241,6 @@ begin
 
          Result := TExpr.Create(ctx,Z3_mk_and(ctx.ToZ3_Context,n,args.ptr));
     end;
-
 end;
 
 function TGoal.convert_model(const m: TModel): TModel;
@@ -309,7 +308,7 @@ end;
 
 function TGoal.dimacs: AnsiString;
 begin
-   Result := AnsiString(Z3_goal_to_dimacs_string(ctx.ToZ3_Context, m_goal));
+   Result := AnsiString(Z3_goal_to_dimacs_string(ctx.ToZ3_Context, m_goal, True));
 end;
 
 function TGoal.ToStr(g: TGoal): AnsiString;

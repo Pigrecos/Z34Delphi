@@ -25,7 +25,7 @@ Type
         constructor Create(c: TContext);overload;
         constructor Create(c: TContext; e: Z3_stats);overload;
         constructor Create(const  s: TStats); overload;
-        destructor  Destroy;
+        destructor  Destroy; override;
         function ToZ3_stats: Z3_stats;
         function Assigned(s: TStats):TStats;
         function size: Cardinal;
@@ -62,7 +62,9 @@ end;
 destructor TStats.Destroy;
 begin
    if m_stats <> nil then
-      Z3_stats_dec_ref(ctx.ToZ3_Context, m_stats)
+      Z3_stats_dec_ref(ctx.ToZ3_Context, m_stats) ;
+
+   inherited Destroy;
 end;
 
 procedure TStats.init(e: Z3_stats);

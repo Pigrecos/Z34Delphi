@@ -24,7 +24,7 @@ type
     public
         constructor Create(const  s: TConfig); overload;
         constructor Create ;overload ;
-        destructor Destroy;
+        destructor Destroy; override;
 
         function ToZ3_config:Z3_config;
         (**
@@ -59,6 +59,8 @@ end;
 destructor TConfig.Destroy;
 begin
      Z3_del_config(m_cfg);
+
+     inherited Destroy;
 end;
 
 function TConfig.ToZ3_config: Z3_config;
