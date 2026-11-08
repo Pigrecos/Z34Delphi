@@ -1392,7 +1392,6 @@ var
   _names   : TZ3Array<Z3_symbol>;
   _Sorts   : TZ3Array<Z3_Sort>;
   _projs   : TZ3Array<Z3_func_decl>;
-  _ignore_s: TSort;
   _name    : Z3_symbol;
   tuple    : Z3_func_decl;
   i        : Integer;
@@ -1407,7 +1406,7 @@ begin
     end;
     _projs    := TZ3Array<Z3_func_decl>.Create(n);
     _name     := Z3_mk_string_symbol(Self, name);
-    _ignore_s := to_Sort(Self, Z3_mk_tuple_Sort(Self, _name, n, _names.ptr, _Sorts.ptr, @tuple, _projs.ptr));
+    to_Sort(Self, Z3_mk_tuple_Sort(Self, _name, n, _names.ptr, _Sorts.ptr, @tuple, _projs.ptr));
     check_error;
     for i := 0 to n -1 do
       projs.push_back(TFunc_decl.Create(Self, _projs.Items[i]) );
